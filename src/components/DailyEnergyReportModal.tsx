@@ -21,6 +21,8 @@ const signOf = (position: string) => String(position).trim().split(/\s+/)[0] || 
 /** Plain wording for a position string. */
 const plainPosition = (position: string) =>
   String(position).replace(' (Direct)', '').replace('(Rx)', '(appearing to move backward)');
+/** Degrees through the sign (0–30) from a full zodiac longitude (0–360). */
+const degreeInSign = (longitude: number) => (((Number(longitude) % 30) + 30) % 30).toFixed(2);
 
 interface DailyEnergyReportModalProps {
   isOpen: boolean;
@@ -423,7 +425,7 @@ A middle way: ${report.dailyStrategicActionPlan.dialecticalFork.syntheticResolut
                       <div className="min-w-0">
                         <p className="trad-hero-value">
                           <PlanetGlyph planet="sun" size={18} tinted /> Sun in {report.siderealProfile.sunSign},{' '}
-                          {report.siderealProfile.sunDegree}°
+                          {degreeInSign(report.siderealProfile.sunDegree)}°
                         </p>
                         <p className="trad-hero-sub">
                           Constellation behind it: {report.siderealProfile.iauConstellationSun}
@@ -437,7 +439,7 @@ A middle way: ${report.dailyStrategicActionPlan.dialecticalFork.syntheticResolut
                       <div className="min-w-0">
                         <p className="trad-hero-value">
                           <PlanetGlyph planet="moon" size={18} tinted /> Moon in {report.siderealProfile.moonSign},{' '}
-                          {report.siderealProfile.moonDegree}°
+                          {degreeInSign(report.siderealProfile.moonDegree)}°
                         </p>
                         <p className="trad-hero-sub">
                           Constellation behind it: {report.siderealProfile.iauConstellationMoon}
@@ -454,13 +456,14 @@ A middle way: ${report.dailyStrategicActionPlan.dialecticalFork.syntheticResolut
                     <p className="ui-eyebrow">Asteroids and other small bodies</p>
                     <ul className="space-y-2">
                       {report.asteroidsAndOtherMoons.asteroids.map((ast) => (
-                        <li key={ast.name} className="curious-box flex items-center justify-between gap-3">
+                        <li key={ast.id} className="curious-box flex items-center justify-between gap-3">
                           <div className="min-w-0">
                             <p className="text-sm font-semibold text-[color:var(--text-primary)]">{ast.name}</p>
-                            <p className="readable-muted">{ast.theme}</p>
+                            <p className="readable-muted">{ast.archetype}</p>
                           </div>
                           <p className="text-sm text-[color:var(--text-primary)] whitespace-nowrap">
-                            <SignGlyph sign={ast.sign} size={16} tinted /> {ast.sign} {ast.degree}°
+                            <SignGlyph sign={ast.zodiacSign} size={16} tinted /> {ast.zodiacSign} {ast.signDegree}°
+                            {ast.isRetrograde ? ' (appearing to move backward)' : ''}
                           </p>
                         </li>
                       ))}
@@ -471,12 +474,12 @@ A middle way: ${report.dailyStrategicActionPlan.dialecticalFork.syntheticResolut
                     <p className="ui-eyebrow">Moons of other planets</p>
                     <ul className="space-y-2">
                       {report.asteroidsAndOtherMoons.solarMoons.map((m) => (
-                        <li key={m.name} className="curious-box space-y-1">
+                        <li key={`${m.parentBody}-${m.moonName}`} className="curious-box space-y-1">
                           <p className="text-sm font-semibold text-[color:var(--text-primary)]">
-                            {m.name}, a moon of {m.parentPlanet}
+                            {m.moonName}, a moon of {m.parentBody}
                           </p>
-                          <p className="readable-muted">{m.astrologicalQuality}</p>
-                          <p className="readable-muted">Pull on its planet: {m.tidalStress}</p>
+                          <p className="readable-muted">{m.mythologicalArchetype}</p>
+                          <p className="readable-muted">{m.tidalResonance}</p>
                         </li>
                       ))}
                     </ul>
@@ -513,29 +516,27 @@ A middle way: ${report.dailyStrategicActionPlan.dialecticalFork.syntheticResolut
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {report.continentalAndCityOvercast.continents.map((cont) => (
-                      <div key={cont.continent} className="curious-box space-y-2">
-                        <p className="trad-hero-value">{cont.continent}</p>
+                      <div key={cont.name} className="curious-box space-y-2">
+                        <p className="trad-hero-value">{cont.name}</p>
                         <dl className="trad-facts">
-                          <dt>Element</dt>
-                          <dd>{cont.dominantElement}</dd>
+                          <dt>Overall</dt>
+                          <dd>{cont.fieldStatus}</dd>
                           <dt>Magnetic activity</dt>
-                          <dd>{cont.geomagneticCurrent}</dd>
+                          <dd>{cont.geomagneticFlux}</dd>
                         </dl>
-                        <p className="text-sm text-[color:var(--text-secondary)]">{cont.esotericOvercast}</p>
+                        <p className="text-sm text-[color:var(--text-secondary)]">{cont.sovereigntyVector}</p>
                       </div>
                     ))}
                   </div>
 
                   <div>
-                    <p className="ui-eyebrow">Cities and how well they match the day</p>
+                    <p className="ui-eyebrow">Notes for selected cities</p>
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 mt-2">
                       {report.continentalAndCityOvercast.anchorCities.map((city) => (
-                        <div key={city.name} className="curious-box">
-                          <p className="text-sm font-semibold text-[color:var(--text-primary)]">{city.name}</p>
+                        <div key={`${city.city}-${city.country}`} className="curious-box">
+                          <p className="text-sm font-semibold text-[color:var(--text-primary)]">{city.city}</p>
                           <p className="readable-muted">{city.country}</p>
-                          <p className="text-sm text-[color:var(--text-primary)] mt-1">
-                            Match score {city.resonanceAffinityScore}%
-                          </p>
+                          <p className="text-sm text-[color:var(--text-secondary)] mt-1">{city.regionalGuidance}</p>
                         </div>
                       ))}
                     </div>

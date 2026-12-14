@@ -111,7 +111,9 @@ const Glyph: React.FC<GlyphProps & { char: string }> = ({ char, size = '1em', co
 );
 
 export const SignGlyph: React.FC<GlyphProps & { sign: string; tinted?: boolean }> = ({ sign, tinted, color, ...rest }) => {
-  const s = SIGNS.find((x) => x.name.toLowerCase() === sign.toLowerCase());
+  if (!sign) return null;
+  const wanted = String(sign).toLowerCase();
+  const s = SIGNS.find((x) => x.name.toLowerCase() === wanted);
   if (!s) return null;
   return <Glyph char={s.glyph + TEXT} color={color ?? (tinted ? ELEMENT_COLOR[s.element] : undefined)} title={s.name} {...rest} />;
 };

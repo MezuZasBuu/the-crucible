@@ -300,7 +300,10 @@ export function openDossierPrintWindow(
   opts?: Parameters<typeof generateDossierHTML>[2]
 ): void {
   const html = generateDossierHTML(ctx, tier, opts);
-  const w = window.open('', '_blank', 'noopener,noreferrer,width=900,height=1100');
+  // No 'noopener' here: with it, browsers return null and the report never opens.
+  // The page is written by us, so we cut the opener link by hand instead.
+  const w = window.open('', '_blank', 'width=900,height=1100');
+  if (w) w.opener = null;
   if (!w) {
     downloadFile(`crucible-dossier-${tier.toLowerCase()}.html`, html, 'text/html;charset=utf-8');
     return;
