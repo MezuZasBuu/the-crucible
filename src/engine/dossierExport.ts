@@ -74,9 +74,9 @@ export function generateDossierHTML(
     fourteenDaySummary?: string;
   }
 ): string {
-  const name = opts?.querentName || ctx.input.querentName || 'Sovereign Querent';
+  const name = opts?.querentName || ctx.input.querentName || 'Guest';
   const meta = DOSSIER_TIER_META[tier];
-  const tribe = ctx.intertwining.primaryTribeLife;
+  const calling = ctx.intertwining.primaryCallingLife;
   const gaia = ctx.gaiaOvercast;
   const vedic = ctx.vedic;
 
@@ -99,7 +99,7 @@ export function generateDossierHTML(
         kv('Universal Day', String(ctx.numerology.universalDay)) +
         kv(
           'Strongest Archetypal Alignment',
-          `${tribe.tribe} (${ctx.synthesis.topResonatingTribe.affinityScore}%) — under this methodology`
+          `${calling.calling} (${ctx.synthesis.topCalling.affinityScore}%) — under this methodology`
         )
     )}
     ${section(
@@ -134,7 +134,7 @@ export function generateDossierHTML(
     )}
     ${section(
       'Name · Numerology',
-      kv('Querent', name) +
+      kv('Name', name) +
         kv('Life Path', String(ctx.numerology.lifePathNumber)) +
         kv('Universal Month / Year', `${ctx.numerology.universalMonth} / ${ctx.numerology.universalYear}`) +
         kv('Chaldean Vibration', String(ctx.numerology.chaldeanVibration))
@@ -150,8 +150,8 @@ export function generateDossierHTML(
       `<h3>Agreements</h3><ul>${ctx.synthesis.crossSystemAgreements.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>
        <h3>Tensions</h3><ul>${ctx.synthesis.creativeTensionsOrAnomalies.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>
        <h3>Archetypal practice</h3>
-       ${kv('Explore', tribe.giftToEmbody) + kv('Today', tribe.dayPractice) + kv('Refuse', tribe.shadowToWatch)}
-       <p class="fine">${esc(tribe.whyBesideOtherSystems)}</p>`
+       ${kv('Explore', calling.giftToEmbody) + kv('Today', calling.dayPractice) + kv('Refuse', calling.shadowToWatch)}
+       <p class="fine">${esc(calling.whyBesideOtherSystems)}</p>`
     )}
     ${
       gaia
@@ -300,7 +300,10 @@ export function openDossierPrintWindow(
   opts?: Parameters<typeof generateDossierHTML>[2]
 ): void {
   const html = generateDossierHTML(ctx, tier, opts);
-  const w = window.open('', '_blank', 'noopener,noreferrer,width=900,height=1100');
+  // No 'noopener' here: with it, browsers return null and the report never opens.
+  // The page is written by us, so we cut the opener link by hand instead.
+  const w = window.open('', '_blank', 'width=900,height=1100');
+  if (w) w.opener = null;
   if (!w) {
     downloadFile(`crucible-dossier-${tier.toLowerCase()}.html`, html, 'text/html;charset=utf-8');
     return;
