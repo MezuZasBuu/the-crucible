@@ -58,7 +58,7 @@ All installed from npm and bundled by Vite; nothing is loaded from a third-party
 | Fontsource: Inter, Fraunces, Cinzel, JetBrains Mono | OFL | Interface type |
 | Fontsource: Noto Sans Symbols / Symbols 2 | OFL | Zodiac, planet and aspect glyphs; I Ching hexagrams |
 | Fontsource: Noto Serif SC, Devanagari, Hebrew, Ethiopic; Noto Sans Egyptian Hieroglyphs | OFL | Each tradition's own script |
-| `lucide-react` | ISC | Interface icons and the Twelve Callings emblems |
+| `lucide-react` | ISC | Interface icons (the Twelve Callings emblems are original artwork in `CallingArt.tsx`) |
 
 ## Accuracy notes
 

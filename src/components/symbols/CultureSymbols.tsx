@@ -16,21 +16,7 @@
  */
 
 import React from 'react';
-import {
-  Ear,
-  Feather,
-  Flame,
-  Droplets,
-  Hourglass,
-  MoonStar,
-  Sailboat,
-  Scale,
-  Shield,
-  Sprout,
-  Sunrise,
-  Wheat,
-  type LucideIcon
-} from 'lucide-react';
+import { CALLING_ART } from './CallingArt';
 
 /* ------------------------------------------------------------------ */
 /* Tradition registry                                                  */
@@ -477,21 +463,6 @@ export const CultureHeader: React.FC<{ culture: CultureId; value?: number; title
 /* Twelve Callings emblems                                             */
 /* ------------------------------------------------------------------ */
 
-const CALLING_ICONS: Record<string, LucideIcon> = {
-  sunrise: Sunrise,
-  stars: MoonStar,
-  ship: Sailboat,
-  water: Droplets,
-  ear: Ear,
-  shield: Shield,
-  sprout: Sprout,
-  hourglass: Hourglass,
-  flame: Flame,
-  scales: Scale,
-  grain: Wheat,
-  feather: Feather
-};
-
 export const QUARTER_COLOR: Record<string, string> = {
   East: '#b0771a',
   South: '#b8483a',
@@ -504,8 +475,22 @@ export const CallingEmblem: React.FC<{ emblemId: string; size?: number; color?: 
   size = 22,
   color,
   className,
-  strokeWidth = 1.6
-}) => {
-  const Icon = CALLING_ICONS[emblemId] ?? Sunrise;
-  return <Icon width={size} height={size} color={color} className={className} strokeWidth={strokeWidth} aria-hidden />;
-};
+  strokeWidth
+}) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 48 48"
+    className={className}
+    style={color ? { color } : undefined}
+    fill="none"
+    stroke="currentColor"
+    // Strokes thicken slightly at small sizes so the drawing stays legible.
+    strokeWidth={strokeWidth ?? (size < 32 ? 2.6 : 2)}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden
+  >
+    {CALLING_ART[emblemId] ?? CALLING_ART.sunrise}
+  </svg>
+);
